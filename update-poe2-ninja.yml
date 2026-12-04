@@ -1,0 +1,39 @@
+name: Update PoE2 Ninja Data
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-ninja:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Fetch PoE2 ninja data into single JSON
+        run: python fetch_poe2_ninja.py
+
+      - name: Commit and push if ninja.json changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ninja.json
+          if git diff --staged --quiet; then
+            echo "No changes in ninja.json"
+          else
+            git commit -m "chore: update poe2 ninja market data"
+            git push
+          fi
